@@ -1,0 +1,1 @@
+-- SQLite schema for this service's own database.

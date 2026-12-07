@@ -1,0 +1,26 @@
+[project]
+name = "ridgeline-quote-approvals"
+version = "0.1.0"
+description = "Prices AI-drafted quotes, checks stock and routes each quote to the right approver."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "flask",
+    "httpx",
+    "pyyaml",
+    "python-dotenv",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+extend-exclude = ["data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]

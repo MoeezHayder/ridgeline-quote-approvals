@@ -1,0 +1,23 @@
+"""Flask application factory."""
+
+from __future__ import annotations
+
+from flask import Flask
+
+from ridgeline.api import errors, health, quotes
+from ridgeline.config import Settings
+from ridgeline.logging_config import configure_logging
+
+
+def create_app(settings: Settings | None = None) -> Flask:
+    settings = settings or Settings.from_env()
+    configure_logging()
+
+    app = Flask(__name__)
+    app.config["TESTING"] = settings.testing
+    app.extensions["settings"] = settings
+
+    app.register_blueprint(health.bp)
+    app.register_blueprint(quotes.bp)
+    errors.register_error_handlers(app)
+    return app
