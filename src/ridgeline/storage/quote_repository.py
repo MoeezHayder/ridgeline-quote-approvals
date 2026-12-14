@@ -145,6 +145,34 @@ class QuoteRepository:
             (status, to_db_time(now), draft_id),
         )
 
+    def decide_request(
+        self,
+        request_id: int,
+        status: DecisionStatus,
+        decided_by: str,
+        comment: str | None,
+        now: datetime,
+    ) -> bool:
+        """Record a decision on a pending request. Returns False if it was no longer
+        pending, so two people acting at once cannot both win.
+        """
+        cursor = self._conn.execute(
+            """
+            UPDATE approval_requests
+            SET status = ?, decided_by = ?, decided_at = ?, comment = ?
+            WHERE id = ? AND status = ?
+            """,
+            (
+                status.value,
+                decided_by,
+                to_db_time(now),
+                comment,
+                request_id,
+                DecisionStatus.PENDING.value,
+            ),
+        )
+        return cursor.rowcount == 1
+
     def approval_requests(self, draft_id: str) -> list[ApprovalRequest]:
         rows = self._conn.execute(
             "SELECT * FROM approval_requests WHERE draft_id = ? ORDER BY sequence", (draft_id,)

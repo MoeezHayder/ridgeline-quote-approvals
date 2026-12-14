@@ -6,31 +6,15 @@ import pytest
 from ridgeline.adapters.reporting_repository import ReportingRepository
 from ridgeline.adapters.stock_client import StockUnavailableError
 from ridgeline.config import PROJECT_ROOT, load_policy
-from ridgeline.domain.models import StockReading
 from ridgeline.services.quote_service import QuoteService
 from ridgeline.storage.audit_repository import AuditRepository
 from ridgeline.storage.database import connect, init_schema
 from ridgeline.storage.quote_repository import QuoteRepository
+from tests.fakes import FixtureStock
 
 DATA = PROJECT_ROOT / "data"
 POLICY_TIME = datetime.fromisoformat("2026-10-12T09:30:00-05:00")
 WALL_CLOCK = datetime(2026, 12, 14, 12, 0, tzinfo=UTC)
-
-
-class FixtureStock:
-    """The stock API's own fixture, served without HTTP."""
-
-    def __init__(self):
-        raw = json.loads((DATA / "stock_fixture.json").read_text())
-        self.items = {
-            part: StockReading(part, item["warehouses"], datetime.fromisoformat(item["as_of"]))
-            for part, item in raw.items()
-        }
-        self.calls = 0
-
-    def get_stock(self, part_numbers):
-        self.calls += 1
-        return {part: self.items.get(part) for part in part_numbers}
 
 
 class DownStock:
