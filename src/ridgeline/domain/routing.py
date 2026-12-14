@@ -186,7 +186,8 @@ def _tier_reason(tier: ApprovalTier, quote: PricedQuote) -> str:
         tier.effective_discount_above is not None
         and quote.effective_discount > tier.effective_discount_above
     ):
-        matched.append(f"effective discount {discount} > {tier.effective_discount_above * 100:g}%")
+        threshold = (tier.effective_discount_above * 100).normalize()
+        matched.append(f"effective discount {discount} > {threshold:f}%")
     if tier.net_total_at_least is not None and quote.net_total >= tier.net_total_at_least:
         matched.append(f"net total {total} >= ${tier.net_total_at_least:,.0f}")
     return f"tier {tier.name}: " + " and ".join(matched)
