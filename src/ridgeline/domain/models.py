@@ -50,6 +50,13 @@ class Approver:
     out_of_office_to: date | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class ExportMetadata:
+    source: str
+    exported_at: datetime  # used for the stale-export check (rule 10)
+    tables: tuple[str, ...]
+
+
 # --- Draft quotes (from the extraction team) ----------------------------------
 
 
