@@ -8,6 +8,8 @@ from decimal import Decimal
 from typing import Protocol
 
 from ridgeline.domain.models import (
+    ApprovalKind,
+    ApprovalStep,
     Approver,
     Customer,
     Flag,
@@ -188,3 +190,42 @@ def _tier_reason(tier: ApprovalTier, quote: PricedQuote) -> str:
     if tier.net_total_at_least is not None and quote.net_total >= tier.net_total_at_least:
         matched.append(f"net total {total} >= ${tier.net_total_at_least:,.0f}")
     return f"tier {tier.name}: " + " and ".join(matched)
+
+
+def approval_steps(decision: RoutingDecision, specialist_role: str) -> tuple[ApprovalStep, ...]:
+    """The sign-offs a routed quote needs, in order. Duplicates need none (rule 11).
+
+    1. Specialist review, only when the quote was held with flags (rules 8-10).
+    2. The tier approver, unless the tier is specialist only.
+    3. Final approval by the specialist, always (rule 1).
+    """
+    if decision.status is RoutingStatus.DUPLICATE:
+        return ()
+
+    specialist_only = decision.approver_role == specialist_role
+    planned: list[tuple[ApprovalKind, str | None, str | None, str | None]] = []
+    if decision.status is RoutingStatus.NEEDS_SPECIALIST_REVIEW:
+        planned.append(
+            (ApprovalKind.SPECIALIST_REVIEW, decision.specialist_id, specialist_role, None)
+        )
+    if not specialist_only:
+        planned.append(
+            (
+                ApprovalKind.APPROVAL,
+                decision.approver_id,
+                decision.approver_role,
+                decision.delegated_from,
+            )
+        )
+    planned.append(
+        (
+            ApprovalKind.FINAL_APPROVAL,
+            decision.specialist_id,
+            specialist_role,
+            decision.delegated_from if specialist_only else None,
+        )
+    )
+    return tuple(
+        ApprovalStep(sequence, kind, approver_id, role, delegated_from)
+        for sequence, (kind, approver_id, role, delegated_from) in enumerate(planned, start=1)
+    )

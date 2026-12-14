@@ -204,3 +204,27 @@ class RoutingDecision:
     duplicate_of: str | None = None  # draft_id of the original (rule 11)
     flags: tuple[Flag, ...] = ()
     reasons: tuple[str, ...] = ()
+
+
+# --- Approvals -----------------------------------------------------------------
+
+
+class ApprovalKind(StrEnum):
+    SPECIALIST_REVIEW = "specialist_review"  # resolve flags before routing (rules 8-10)
+    APPROVAL = "approval"  # regional manager or VP, per the tiers
+    FINAL_APPROVAL = "final_approval"  # the specialist signs off every quote (rule 1)
+
+
+class DecisionStatus(StrEnum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+
+@dataclass(frozen=True, slots=True)
+class ApprovalStep:
+    sequence: int
+    kind: ApprovalKind
+    approver_id: str | None
+    approver_role: str | None
+    delegated_from: str | None = None

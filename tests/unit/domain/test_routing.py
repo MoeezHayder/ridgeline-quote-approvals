@@ -12,9 +12,16 @@ from ridgeline.domain.models import (
     Flag,
     FlagCode,
     PricedQuote,
+    RoutingDecision,
     RoutingStatus,
 )
-from ridgeline.domain.routing import is_out_of_office, resolve_available, route_quote, select_tier
+from ridgeline.domain.routing import (
+    approval_steps,
+    is_out_of_office,
+    resolve_available,
+    route_quote,
+    select_tier,
+)
 
 POLICY = load_policy(PROJECT_ROOT / "config" / "rules.yaml")
 TODAY = date(2026, 10, 12)
@@ -200,3 +207,42 @@ def test_backup_loop_with_everyone_out_returns_none():
     )
 
     assert resolve_available(directory.by_id["A"], directory, TODAY) == (None, "A")
+
+
+# --- Approval steps -----------------------------------------------------------
+
+
+def kinds(steps):
+    return [(s.sequence, s.kind.value, s.approver_id) for s in steps]
+
+
+def test_specialist_only_needs_one_final_sign_off():
+    decision = route(quote("1000", "0.05"))
+
+    assert kinds(approval_steps(decision, POLICY.specialist_role)) == [(1, "final_approval", "S01")]
+
+
+def test_manager_tier_needs_manager_then_specialist():
+    decision = route(quote("30000", "0.05"), customer=CENTRAL)
+
+    steps = approval_steps(decision, POLICY.specialist_role)
+
+    assert kinds(steps) == [(1, "approval", "U04"), (2, "final_approval", "S01")]
+    assert steps[0].delegated_from == "U02"
+
+
+def test_flagged_quote_starts_with_specialist_review():
+    flag = Flag(FlagCode.LOW_EXTRACTION_CONFIDENCE, "low", 1)
+    decision = route(quote("1000", "0.30"), flags=[flag])
+
+    assert kinds(approval_steps(decision, POLICY.specialist_role)) == [
+        (1, "specialist_review", "S01"),
+        (2, "approval", "U05"),
+        (3, "final_approval", "S01"),
+    ]
+
+
+def test_duplicate_needs_no_approval():
+    duplicate = RoutingDecision("DQ-2", RoutingStatus.DUPLICATE, duplicate_of="DQ-1")
+
+    assert approval_steps(duplicate, POLICY.specialist_role) == ()
