@@ -12,3 +12,8 @@
 - user_prompt: "Track .chat-history"
 - assistant_response_summary: "Removed the .chat-history/ line from .gitignore (git checkout of .gitignore) so the chat log is a tracked deliverable, checked the log and CLAUDE.md for secrets and .env values (none), and committed CLAUDE.md and .chat-history/log.md as \"Add AI chat logging config\". Not pushed."
 - files_affected: ".gitignore"
+---
+- timestamp: "2026-12-14T10:57:06Z"
+- user_prompt: "/loop [pasted the Phase 1-9 plan] you have to move phase to phase and make sure to push commits of each phase and log its changes"
+- assistant_response_summary: "Phase 1: wrote config/rules.yaml (business_timezone, specialist_role, ordered approval_tiers vp_sales > regional_manager > specialist_only using effective_discount_above / net_total_at_least / by_customer_region; checks min_extraction_confidence 0.85, max_stock_age_hours 24, max_export_age_hours 36; duplicates window_hours 24). Added domain/policy.py (ApprovalPolicy.from_dict, ApprovalTier, PolicyError validation), config.load_policy(), and policy loading in create_app(). Filled domain/models.py with Product, Customer, ContractPrice, Approver, DraftLine, DraftQuote.from_dict, FlagCode, Flag, PriceSource, PricedLine, PricedQuote, RoutingStatus, RoutingDecision. Tests test_policy.py and test_models.py; 12 pass, lint clean. Committed and pushed."
+- files_affected: "config/rules.yaml, src/ridgeline/app.py, src/ridgeline/config.py, src/ridgeline/domain/models.py, src/ridgeline/domain/policy.py, tests/unit/domain/test_models.py, tests/unit/domain/test_policy.py"

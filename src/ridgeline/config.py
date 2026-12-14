@@ -7,7 +7,10 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+import yaml
 from dotenv import load_dotenv
+
+from ridgeline.domain.policy import ApprovalPolicy, PolicyError
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -40,3 +43,16 @@ class Settings:
             rules_path=_path("RULES_PATH", PROJECT_ROOT / "config" / "rules.yaml"),
             processing_time=datetime.fromisoformat(processing_time) if processing_time else None,
         )
+
+
+def load_policy(path: Path) -> ApprovalPolicy:
+    """Read the approval rules YAML file and validate it."""
+    try:
+        raw = yaml.safe_load(path.read_text())
+    except FileNotFoundError as exc:
+        raise PolicyError(f"rules file not found: {path}") from exc
+    except yaml.YAMLError as exc:
+        raise PolicyError(f"rules file is not valid YAML: {path}: {exc}") from exc
+    if not isinstance(raw, dict):
+        raise PolicyError(f"rules file must contain a mapping: {path}")
+    return ApprovalPolicy.from_dict(raw)

@@ -1,0 +1,39 @@
+# Ridgeline quote approval policy as configuration.
+# Source: data/approval_rules.md. Rule numbers in comments refer to that document.
+# Change thresholds here, not in code.
+
+# "Today" for contract validity and out-of-office checks is the calendar day in this timezone.
+business_timezone: America/Chicago
+
+# Rule 1: a quote specialist gives final approval on every quote.
+specialist_role: quote_specialist
+
+# Who must approve, after specialist review.
+# Tiers are checked top to bottom; the first tier with a matching condition wins.
+# A tier matches when ANY of its conditions is true. The last tier has no
+# conditions and is the default.
+#   effective_discount_above: strictly greater than (fraction, 0.15 = 15%)
+#   net_total_at_least:       greater than or equal to (USD)
+approval_tiers:
+  - name: vp_sales
+    approver_role: vp_sales
+    effective_discount_above: 0.25
+  - name: regional_manager
+    approver_role: regional_manager
+    by_customer_region: true
+    effective_discount_above: 0.15
+    net_total_at_least: 25000
+  - name: specialist_only
+    approver_role: quote_specialist
+
+checks:
+  # Rule 8: lines below this extraction confidence go to the specialist.
+  min_extraction_confidence: 0.85
+  # Rule 10: stock readings older than this need confirming.
+  max_stock_age_hours: 24
+  # Rule 10: a reporting export older than this needs confirming.
+  max_export_age_hours: 36
+
+duplicates:
+  # Rule 11: same rfq_id and same lines within this window is a duplicate.
+  window_hours: 24
