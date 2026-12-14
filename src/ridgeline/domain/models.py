@@ -57,6 +57,19 @@ class ExportMetadata:
     tables: tuple[str, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class StockReading:
+    """One part's stock snapshot from the stock API."""
+
+    part_number: str
+    warehouses: Mapping[str, int]
+    as_of: datetime  # when the reading was taken; can be stale (rule 10)
+
+    @property
+    def total_on_hand(self) -> int:
+        return sum(self.warehouses.values())
+
+
 # --- Draft quotes (from the extraction team) ----------------------------------
 
 
