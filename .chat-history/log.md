@@ -1,0 +1,14 @@
+- timestamp: "2026-12-09T10:21:49Z"
+- user_prompt: "Ignore the log"
+- assistant_response_summary: "Added .chat-history/ to .gitignore so the chat log stays local; verified with git check-ignore. CLAUDE.md is still untracked and nothing is committed."
+- files_affected: ".gitignore"
+---
+- timestamp: "2026-12-09T10:27:59Z"
+- user_prompt: "[pasted the .env variable names] env contains these, what will be the other values as we don't have to open env in the video so i think we should fill them pre"
+- assistant_response_summary: "Filled .env with local values for STOCK_API_URL, REPORTING_DATA_DIR, DB_PATH, RULES_PATH and PROCESSING_TIME (values ***), keeping the existing PROCESSING_TIME. Verified Settings.from_env() resolves relative paths against the project root, make test passes, and .env stays git-ignored. .env.example left with names only."
+- files_affected: ".env"
+---
+- timestamp: "2026-12-14T10:34:19Z"
+- user_prompt: "Track .chat-history"
+- assistant_response_summary: "Removed the .chat-history/ line from .gitignore (git checkout of .gitignore) so the chat log is a tracked deliverable, checked the log and CLAUDE.md for secrets and .env values (none), and committed CLAUDE.md and .chat-history/log.md as \"Add AI chat logging config\". Not pushed."
+- files_affected: ".gitignore"
