@@ -127,6 +127,8 @@ class FlagCode(StrEnum):
     UNKNOWN_PART = "unknown_part"  # part not in the reporting export
     DISCONTINUED_PART = "discontinued_part"
     UNKNOWN_CUSTOMER = "unknown_customer"
+    INVALID_QUANTITY = "invalid_quantity"
+    INVALID_DISCOUNT = "invalid_discount"
 
 
 @dataclass(frozen=True, slots=True)
